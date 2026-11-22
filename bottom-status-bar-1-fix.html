@@ -905,18 +905,22 @@
     }
 
     .combat-context-toggle {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border: 1px solid rgba(52, 73, 94, 0.12);
+      width: auto;
+      min-height: 28px;
+      padding: 4px 10px;
+      border: 1px solid rgba(52, 73, 94, 0.14);
       border-radius: 8px;
-      color: rgba(52, 73, 94, 0.56);
-      background: rgba(52, 73, 94, 0.04);
+      color: rgba(52, 73, 94, 0.72);
+      background: rgba(52, 73, 94, 0.05);
+      font-size: 12px;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
       flex: 0 0 auto;
+      margin-left: auto;
       transition: color 0.2s, background 0.2s, border-color 0.2s;
     }
 
@@ -934,6 +938,41 @@
       color: rgba(180, 120, 35, 0.78);
       border-color: rgba(180, 120, 35, 0.18);
       background: rgba(180, 120, 35, 0.06);
+    }
+
+    .battle-system-settings {
+      margin: 0 4px 10px;
+      text-align: left;
+      color: #636e72;
+      font-size: 12px;
+    }
+
+    .battle-system-settings > summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 1px solid rgba(52, 73, 94, 0.12);
+      border-radius: 8px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .battle-system-settings > summary::-webkit-details-marker { display: none; }
+
+    .battle-system-settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .battle-system-settings .combat-context-toggle {
+      width: auto;
+      height: auto;
+      min-height: 28px;
+      padding: 4px 8px;
+      gap: 4px;
     }
 
     .combat-context-notice {
@@ -6755,21 +6794,24 @@
         max-width: 55px;
       }
 
-      /* Tab 栏：隐藏文字只显示图标 */
+      /* Tab 栏：小屏改为上图下字紧凑展示，保留文字可辨识度 */
       .tab-item {
-        font-size: 0;
-        padding: 6px 0;
+        flex-direction: column;
+        font-size: 0.58rem;
+        gap: 2px;
+        padding: 5px 2px;
+        line-height: 1.15;
       }
 
       .tab-item i {
-        font-size: 0.95rem;
+        font-size: 0.9rem;
       }
 
       /* 技能子Tab - 小屏适配 */
       .skill-sub-tab {
-        font-size: 0.6rem;
-        padding: 5px 0;
-        gap: 2px;
+        font-size: 0.64rem;
+        padding: 5px 2px;
+        gap: 3px;
       }
 
       .skill-sub-tab i {
@@ -6777,7 +6819,7 @@
       }
 
       .skill-sub-count {
-        font-size: 0.5rem;
+        font-size: 0.56rem;
         padding: 0px 4px;
       }
 
@@ -6882,17 +6924,17 @@
       }
 
       .skill-slot-name {
-        font-size: 0.5rem;
-        max-width: 50px;
+        font-size: 0.58rem;
+        max-width: 52px;
       }
 
       .bar-label {
-        font-size: 0.58rem;
-        min-width: 20px;
+        font-size: 0.6rem;
+        min-width: 22px;
       }
 
       .bar-value {
-        font-size: 0.5rem;
+        font-size: 0.58rem;
       }
 
       .buff-icon-item {
@@ -6971,11 +7013,11 @@
         padding: 10px 12px;
       }
 
-      /* 关系子Tab - 只显示图标 */
+      /* 关系子Tab - 小屏保留精简文字 */
       .rel-sub-tab {
-        font-size: 0;
-        padding: 5px 0;
-        gap: 0;
+        font-size: 0.62rem;
+        padding: 5px 2px;
+        gap: 3px;
       }
 
       .rel-sub-tab i {
@@ -7123,33 +7165,33 @@
       }
 
       .hp-label {
-        font-size: 0.5rem;
+        font-size: 0.56rem;
       }
 
       .hp-current {
-        font-size: 0.75rem;
+        font-size: 0.78rem;
       }
 
       .hp-max {
-        font-size: 0.55rem;
+        font-size: 0.58rem;
       }
 
       .cp-label {
-        font-size: 0.45rem;
+        font-size: 0.54rem;
       }
 
       .cp-current {
-        font-size: 0.6rem;
+        font-size: 0.64rem;
       }
 
       .shield-icon {
         width: 20px;
         height: 24px;
-        font-size: 0.6rem;
+        font-size: 0.62rem;
       }
 
       .armor-label {
-        font-size: 0.45rem;
+        font-size: 0.52rem;
       }
 
       .skill-slot {
@@ -7250,12 +7292,12 @@
       }
 
       .bar-label {
-        font-size: 0.55rem;
-        min-width: 18px;
+        font-size: 0.58rem;
+        min-width: 20px;
       }
 
       .bar-value {
-        font-size: 0.48rem;
+        font-size: 0.56rem;
       }
 
       .bar-track {
@@ -8254,6 +8296,59 @@
           return { window: window, $: window.jQuery, getDB: () => window.AutoCardUpdaterAPI };
         }
       };
+
+      // ====== [暂时停用] 三消战斗面板模块加载与状态检查逻辑（开始） ======
+      // const MATCH3_PANEL_MODULE_URL = 'https://match3-tavern-playtest.linjiang-workshop.workers.dev/sillytavern-panel.js';
+      // const getMatch3HostWindow = () => {
+      //   let hostWindow = window;
+      //   try {
+      //     while (hostWindow.parent && hostWindow.parent !== hostWindow) {
+      //       const parentWindow = hostWindow.parent;
+      //       void parentWindow.document;
+      //       hostWindow = parentWindow;
+      //     }
+      //   } catch (e) { /* 使用可访问的酒馆宿主窗口。 */ }
+      //   return hostWindow;
+      // };
+      // const loadMatch3PanelModule = async (hostWindow, exportName) => {
+      //   if (!hostWindow.__match3PanelModulePromise) {
+      //     const retry = hostWindow.__match3PanelModuleRetry || 0;
+      //     const moduleUrl = retry ? MATCH3_PANEL_MODULE_URL + "?retry=" + retry : MATCH3_PANEL_MODULE_URL;
+      //     hostWindow.__match3PanelModulePromise = import(moduleUrl).catch(error => {
+      //       hostWindow.__match3PanelModuleRetry = retry + 1;
+      //       delete hostWindow.__match3PanelModulePromise;
+      //       throw error;
+      //     });
+      //   }
+      //   const panelModule = await hostWindow.__match3PanelModulePromise;
+      //   if (typeof panelModule[exportName] !== 'function') {
+      //     delete hostWindow.__match3PanelModulePromise;
+      //     hostWindow.__match3PanelModuleRetry = (hostWindow.__match3PanelModuleRetry || 0) + 1;
+      //     throw new Error('三消模块接口尚未就绪');
+      //   }
+      //   return panelModule;
+      // };
+      // const openMatch3Panel = async () => {
+      //   const hostWindow = getMatch3HostWindow();
+      //   const panelModule = await loadMatch3PanelModule(hostWindow, 'openStPanel');
+      //   return panelModule.openStPanel({ runtimeWindow: window, hostWindow });
+      // };
+      // const hasPendingMatch3Battle = async () => {
+      //   const hostWindow = getMatch3HostWindow();
+      //   const panel = hostWindow.match3Panel;
+      //   let pending;
+      //   if (panel) {
+      //     if (typeof panel.hasPendingBattle !== 'function') throw new Error('三消战斗状态检查尚未就绪');
+      //     pending = await panel.hasPendingBattle();
+      //   } else {
+      //     const panelModule = await loadMatch3PanelModule(hostWindow, 'hasPendingStBattle');
+      //     pending = await panelModule.hasPendingStBattle({ runtimeWindow: window, hostWindow });
+      //   }
+      //   if (typeof pending !== 'boolean') throw new Error('三消战斗状态检查结果异常');
+      //   return pending;
+      // };
+      // let match3ModeSaving = false;
+      // ====== [暂时停用] 三消战斗面板模块加载与状态检查逻辑（结束） ======
 
       // ==================== 职业背景图片映射 ====================
       const CLASS_BACKGROUND_BASE_URL = 'https://dnf.rown.dpdns.org/background/';
@@ -11171,6 +11266,8 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         '莉贝尔': { avatar: 'https://dnf.rown.dpdns.org/%E5%A4%B4%E5%83%8F/' + encodeURIComponent('莉贝尔') + '.webp', aliases: ['莉贝尔'] },
         '安克雷奇': { avatar: 'https://dnf.rown.dpdns.org/%E5%A4%B4%E5%83%8F/' + encodeURIComponent('安克雷奇') + '.webp', aliases: ['安克雷奇']},
         '菲琳': { avatar: 'https://dnf.rown.dpdns.org/%E5%A4%B4%E5%83%8F/' + encodeURIComponent('菲琳') + '.webp', aliases: ['菲琳'] },
+        '小神官': { avatar: 'https://dnf.rown.dpdns.org/%E5%A4%B4%E5%83%8F/' + encodeURIComponent('小神官') + '.webp', aliases: ['小神官', '女神官'] },
+        '糯米天师': { avatar: 'https://dnf.rown.dpdns.org/%E5%A4%B4%E5%83%8F/' + encodeURIComponent('糯米天师') + '.webp', aliases: ['糯米天师'] },
         '法妮娅': { avatar: 'https://imagehost.kdns.fr/80daf1fb7ac6a81c.png', aliases: ['法妮娅'] },
         '格里菲因': { avatar: 'https://imagehost.kdns.fr/4a66cc18feaff07c.png', aliases: ['格里菲因'] },
         '布兰多': { avatar: 'https://imagehost.kdns.fr/81e948c3a61fed32.png', aliases: ['布兰多'] },
@@ -11530,6 +11627,8 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         const 人物 = data.人物 || {};
         const 世界信息 = data.世界信息 || {};
         const 系统配置 = data.系统配置 || {};
+        // [暂时停用] 三消战斗模式状态读取
+        // const 三消战斗模式 = 系统配置.三消战斗模式 === true;
         const 羁绊列表 = data.羁绊列表 || {};
         const 声望 = 人物.声望 || {};
         const 传闻 = data.传闻 || {};
@@ -12642,6 +12741,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
                   <button class="nav-btn" data-tab="2"><i class="ri-t-shirt-2-line"></i><span class="nav-tip">装备栏</span></button>
                   <button class="nav-btn" data-tab="3"><i class="ri-node-tree"></i><span class="nav-tip">技能树</span></button>
                   <button class="nav-btn" data-tab="4"><i class="ri-file-list-3-line"></i><span class="nav-tip">任务栏</span></button>
+                  ${'' /* [暂时停用] 三消战斗快捷导航按钮与样式: ${三消战斗模式 ? '<button class="nav-btn" id="match3-panel-open" type="button" aria-label="三消" title="三消"><i class="ri-gamepad-line"></i><span class="nav-tip">三消</span></button>' : ''} */}
                 </div>
               </div>
               <div class="char-header">
@@ -12712,12 +12812,25 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
                         <div class="quick-action-group">
                           <button class="quick-cast-btn" id="quick-cast-toggle" type="button" data-quick-cast-limit="${快速释放上限}"${屏蔽战斗上下文 ? ' disabled aria-disabled="true"' : ''}><i class="ri-flashlight-line"></i>快速释放</button>
                           ${战斗中 ? `<button class="quick-battle-btn" id="quick-battle-btn" type="button" aria-label="当前战斗进行中；仅在战斗未正常结束时点击结算" title="若 AI 忘记结束战斗，可点击此处跳过并结算"${屏蔽战斗上下文 ? ' disabled aria-disabled="true"' : ''}><span class="battle-live-dot" aria-hidden="true"></span><span>战斗进行中</span><span class="battle-fallback-action">/ 跳过战斗</span></button>` : ''}
-                          <button class="combat-context-toggle${屏蔽战斗上下文 ? ' is-off' : ''}" id="combat-context-toggle" type="button" aria-pressed="${屏蔽战斗上下文 ? 'false' : 'true'}" aria-label="${屏蔽战斗上下文 ? '开启战斗上下文' : '关闭战斗上下文'}" title="${屏蔽战斗上下文 ? '战斗资料已隐藏，点击恢复' : '隐藏战斗规则与技能资料'}">
-                            <i class="ri-settings-3-line"></i>
-                          </button>
                         </div>
                         <span class="quick-cast-hint" id="quick-cast-hint" style="display:none">点击技能释放 (<span id="quick-cast-count">0</span>/${快速释放上限})</span>
+                        <button class="combat-context-toggle${屏蔽战斗上下文 ? ' is-off' : ''}" id="combat-context-toggle" type="button" aria-pressed="${屏蔽战斗上下文 ? 'false' : 'true'}" aria-label="${屏蔽战斗上下文 ? '开启战斗上下文' : '关闭战斗上下文'}" title="${屏蔽战斗上下文 ? '战斗资料已隐藏，点击恢复' : '隐藏战斗规则与技能资料'}">
+                          <i class="${屏蔽战斗上下文 ? 'ri-eye-off-line' : 'ri-eye-line'}"></i>战斗上下文：${屏蔽战斗上下文 ? '关闭' : '开启'}
+                        </button>
                       </div>
+                      ${'' /* [暂时停用] 三消战斗停用期间已将战斗上下文开关直接并入上方工具栏，原折叠菜单保留备查
+                      <details class="battle-system-settings" id="battle-system-settings">
+                        <summary><i class="ri-settings-3-line"></i>系统设置</summary>
+                        <div class="battle-system-settings-actions">
+                          <button class="combat-context-toggle${屏蔽战斗上下文 ? ' is-off' : ''}" id="combat-context-toggle" type="button" aria-pressed="${屏蔽战斗上下文 ? 'false' : 'true'}" aria-label="${屏蔽战斗上下文 ? '开启战斗上下文' : '关闭战斗上下文'}" title="${屏蔽战斗上下文 ? '战斗资料已隐藏，点击恢复' : '隐藏战斗规则与技能资料'}">
+                            <i class="${屏蔽战斗上下文 ? 'ri-eye-off-line' : 'ri-eye-line'}"></i>战斗上下文：${屏蔽战斗上下文 ? '关闭' : '开启'}
+                          </button>
+                          <button class="combat-context-toggle${三消战斗模式 ? '' : ' is-off'}" id="match3-mode-toggle" type="button" aria-pressed="${三消战斗模式}">
+                            <i class="ri-gamepad-line"></i>三消战斗：${三消战斗模式 ? '开启' : '关闭'}
+                          </button>
+                        </div>
+                      </details>
+                      */}
                       ${屏蔽战斗上下文 ? '<div class="combat-context-notice"><i class="ri-eye-off-line"></i> 战斗资料已隐藏，进入战斗前请开启</div>' : ''}
                       ${skillRowsHTML}
                     </div>${summonHTML}
@@ -12905,6 +13018,57 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         });
         document.addEventListener('click', removeWorldTip);
 
+        // ====== [暂时停用] 三消战斗面板入口与模式切换事件处理逻辑（开始） ======
+        // const match3OpenButton = document.getElementById('match3-panel-open');
+        // if (match3OpenButton) {
+        //   match3OpenButton.addEventListener('click', async () => {
+        //     if (match3OpenButton.disabled) return;
+        //     if (fetchLatestMvuData()?.系统配置?.三消战斗模式 !== true) {
+        //       await refresh();
+        //       return;
+        //     }
+        //     match3OpenButton.disabled = true;
+        //     try {
+        //       await openMatch3Panel();
+        //     } catch (error) {
+        //       console.warn('[status-bar] 三消面板加载失败:', error);
+        //       showBattleWarning('三消面板加载失败，请重试');
+        //     } finally {
+        //       match3OpenButton.disabled = false;
+        //     }
+        //   });
+        // }
+        // const match3ModeToggle = document.getElementById('match3-mode-toggle');
+        // if (match3ModeToggle) {
+        //   match3ModeToggle.addEventListener('click', async () => {
+        //     if (match3ModeSaving) return;
+        //     match3ModeSaving = true;
+        //     match3ModeToggle.disabled = true;
+        //     try {
+        //       const nextEnabled = fetchLatestMvuData()?.系统配置?.三消战斗模式 !== true;
+        //       if (!nextEnabled && await hasPendingMatch3Battle()) {
+        //         showBattleWarning('请先结算或放弃当前三消战斗');
+        //         return;
+        //       }
+        //       const written = await applyMvuPatchesAndWait([
+        //         { op: 'add', path: '/系统配置/三消战斗模式', value: nextEnabled }
+        //       ]);
+        //       if (!written) {
+        //         showBattleWarning('三消设置保存失败，请重试');
+        //         return;
+        //       }
+        //       await refresh();
+        //     } catch (error) {
+        //       console.warn('[status-bar] 三消模式切换失败:', error);
+        //       showBattleWarning('三消状态检查失败，请重试');
+        //     } finally {
+        //       match3ModeSaving = false;
+        //       match3ModeToggle.disabled = false;
+        //     }
+        //   });
+        // }
+        // ====== [暂时停用] 三消战斗面板入口与模式切换事件处理逻辑（结束） ======
+
         // 快捷按钮 → 唤起状态栏面板
         document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
           btn.addEventListener('click', function () {
@@ -13030,6 +13194,15 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
                 return;
               }
 
+              const statData = mvuData.stat_data;
+              const shouldSyncSan = cat === '生活' && key === '神话解读' &&
+                String(statData.系统配置?.世界观 || '').trim() === '诡秘地海';
+              const syncSan = shouldSyncSan ? (getCore().window.__dnfEarthseaSan__ || window.__dnfEarthseaSan__) : null;
+              if (shouldSyncSan && typeof syncSan !== 'function') {
+                throw new Error('地海理智计算尚未就绪，请确认辅助计算脚本已加载');
+              }
+              // 遗忘前结算旧上限，保留已生效的神话解读扣减。
+              if (shouldSyncSan) syncSan(statData);
               delete profCategory[key];
               await mvuState.mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
               _cachedData = null;
@@ -14206,6 +14379,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
     })();
   </script>
 </body>
+
 
 
 
