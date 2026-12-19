@@ -1038,6 +1038,19 @@
       cursor: not-allowed;
     }
 
+    .quick-battle-btn.wild-end-battle-btn {
+      background: linear-gradient(135deg, rgba(108, 92, 231, .11), rgba(108, 92, 231, .04));
+      border-color: rgba(108, 92, 231, .3);
+      color: #5548bf;
+      font-weight: 700;
+      padding: 6px 11px;
+    }
+
+    .quick-battle-btn.wild-end-battle-btn:hover {
+      background: linear-gradient(135deg, rgba(108, 92, 231, .18), rgba(108, 92, 231, .08));
+      border-color: rgba(108, 92, 231, .46);
+    }
+
     .battle-confirm-overlay {
       position: fixed;
       inset: 0;
@@ -3157,7 +3170,7 @@
 
     .bd-favor-fill {
       height: 100%;
-      background: linear-gradient(90deg, #e74c3c, #c0392b);
+      background: linear-gradient(90deg, #e7799d, #c04b75);
       border-radius: 3px;
       transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -10499,6 +10512,22 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
 
       // 渲染羁绊详情到右侧面板
       // 渲染羁绊详情到右侧面板 (Bento Layout)
+      const getFavorStageMeta = (rawFavor) => {
+        const v = Number(rawFavor) || 0;
+        if (v <= -700) return { label: '血海深仇', color: '#7f1d1d', fill: 'linear-gradient(90deg, #450a0a, #991b1b)' };
+        if (v <= -300) return { label: '敌意仇视', color: '#b91c1c', fill: 'linear-gradient(90deg, #7f1d1d, #dc2626)' };
+        if (v <= -51) return { label: '芥蒂戒备', color: '#4b5563', fill: 'linear-gradient(90deg, #374151, #6b7280)' };
+        if (v < 0) return { label: '漠然疏远', color: '#64748b', fill: 'linear-gradient(90deg, #64748b, #94a3b8)' };
+        if (v < 100) return { label: '礼貌疏离', color: '#78716c', fill: 'linear-gradient(90deg, #a8a29e, #78716c)' };
+        if (v < 300) return { label: '相识熟稔', color: '#c17a24', fill: 'linear-gradient(90deg, #e6a84d, #c17a24)' };
+        if (v < 500) return { label: '信赖同行', color: '#c04b75', fill: 'linear-gradient(90deg, #e7799d, #c04b75)' };
+        if (v < 600) return { label: '莫逆知己', color: '#db2777', fill: 'linear-gradient(90deg, #f472b6, #db2777)' };
+        if (v < 700) return { label: '心意相通', color: '#e11d48', fill: 'linear-gradient(90deg, #fb7185, #e11d48)' };
+        if (v < 800) return { label: '挚爱恋人', color: '#dc2626', fill: 'linear-gradient(90deg, #ef4444, #be123c)' };
+        return { label: '誓约相守', color: '#c026d3', fill: 'linear-gradient(90deg, #ec4899, #a21caf)' };
+      };
+      const isBondComboUnlocked = (bond) => Boolean(bond) && ((Number(bond.好感度) || 0) > 600 || bond.同行誓约 === true);
+
       let bondUpgradeBusy = false;
       const renderBondDetail = (name, data) => {
         const container = document.getElementById('bond-container');
@@ -10537,9 +10566,11 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         const equips = data.装备列表 || {};
         const comboSkills = data.连携奥义 || {};
         const avatar = getBondAvatar(name, data);
-        const favor = data.好感度 || 0;
-        const favorMax = 100;
+        const favor = Number(data.好感度) || 0;
+        const favorMax = 1000;
         const favorPct = Math.min(100, Math.max(0, ((favor + favorMax) / (favorMax * 2)) * 100));
+        const favorMeta = getFavorStageMeta(favor);
+        const comboUnlocked = isBondComboUnlocked(data);
         const detailVisible = isBondDetailVisible(fetchLatestMvuData(), name);
         const isSeaBond = fetchLatestMvuData()?.系统配置?.世界观 === '诡秘地海';
 
@@ -10645,12 +10676,12 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
                 </div>
                 
                 <div class="bd-favor-bar-container">
-                  <div class="bd-favor-label" style="color: #e74c3c;">
-                    <span>好感度</span>
+                  <div class="bd-favor-label" style="color: ${favorMeta.color};">
+                    <span>好感度 · ${favorMeta.label}</span>
                     <span>${favor > 0 ? '+' : ''}${favor}</span>
                   </div>
                   <div class="bd-favor-track">
-                    <div class="bd-favor-fill" style="width: ${favorPct}%"></div>
+                    <div class="bd-favor-fill" style="width: ${favorPct}%; background: ${favorMeta.fill};"></div>
                   </div>
                 </div>
               </div>
@@ -10766,7 +10797,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
               </div>` : ''}
             ${Object.entries(comboSkills).length > 0 ? `
               <div class="bd-combat-section">
-                <div class="bd-combat-label" style="color: #f39c12;">连携奥义</div>
+                <div class="bd-combat-label" style="color: #f39c12; display:flex; align-items:center; justify-content:space-between;"><span>连携奥义</span>${comboUnlocked ? '' : '<span style="font-size:0.68rem;color:#94a3b8;font-weight:500;">需好感度 &gt; 600 解锁</span>'}</div>
                 <div class="bd-combat-list">
                   ${Object.entries(comboSkills).map(([k, v]) => {
               const qStyle = getQualityBadgeStyle(v.品质);
@@ -11640,6 +11671,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         const 技能树 = 人物.技能树 || {};
         const 技能列表 = 技能树.技能列表 || {};
         const 战斗中 = data?.战斗?.是否战斗中 === true;
+        const 野狗模式 = 系统配置.硬核模式 === true;
         const 屏蔽战斗上下文 = 系统配置.屏蔽战斗上下文 === true;
         const 使用新数值体系 = getCombatValueMode(data) === 'new';
         const 攻击次数原值 = Number(人物?.战斗属性?.每回合动作资源?.攻击次数);
@@ -11887,9 +11919,10 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         // 连携奥义技能槽渲染（单槽，可切换）
         const comboDefaultSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="combo-svg-icon"><path d="M0 0h512v512H0z" fill="transparent"></path><g transform="translate(0,0)"><path d="M370.803 299.826c-5.82-6.27-9.52-15.655-9.52-26.135 0-18.86 11.98-34.172 26.74-34.172 14.76 0 26.74 15.312 26.74 34.172 0 10.48-3.7 19.865-9.52 26.135 22.54 9.514 38.87 37.201 38.87 69.836 0 7.677-.9 15.08-2.58 22.033h-18.76l-4.84 86.485h-59.82l-4.84-86.485h-18.77c-1.67-6.953-2.58-14.356-2.58-22.033 0-32.635 16.33-60.322 38.88-69.836zm-264.05 0c-5.82-6.27-9.52-15.655-9.52-26.135 0-18.86 11.99-34.172 26.74-34.172 14.76 0 26.74 15.312 26.74 34.172 0 10.48-3.7 19.865-9.52 26.135 22.55 9.514 38.88 37.201 38.88 69.836 0 7.677-.91 15.08-2.58 22.033h-18.77l-4.83 86.485h-59.83l-4.83-86.485h-18.77c-1.68-6.953-2.58-14.356-2.58-22.033 0-32.635 16.33-60.322 38.87-69.836zm202.43-156.338 41.78 45.309-94.96 92.421-29.74-28.941 76.44-57.99-10.07-13.278-78.45 59.512-17.71-17.238zm-67.61 27.44-57.25 40.534-23.29-22.665 41.79-45.309zm237.69-143.565c-2.08 12.875-13.5 21.964-25.9 28.838-21.67 12.003-47.57 16.695-47.57 16.695l-8.2 1.49 2.98 16.398 8.2-1.49s26.29-4.789 49.59-16.867c-3.48 10.913-13.84 18.89-25 25.074-21.67 12.003-47.57 16.696-47.57 16.696l-8.2 1.489 2.98 16.399 8.2-1.49s16.77-3.056 35.39-10.439c-4.84 7.576-13.07 13.509-21.8 18.345-19.22 10.649-41.78 15.544-46.62 16.512l-28.87-28.064c45.55-28.633-2.99-94.227 152.39-99.586zm-446.52 0c2.08 12.875 13.49 21.964 25.9 28.838 21.66 12.003 47.56 16.695 47.56 16.695l8.2 1.49-2.98 16.398-8.2-1.49s-26.29-4.789-49.59-16.867c3.49 10.913 13.84 18.89 25.01 25.074 21.66 12.003 47.56 16.696 47.56 16.696l8.2 1.489-2.98 16.399-8.2-1.49s-16.77-3.056-35.39-10.439c4.84 7.576 13.08 13.509 21.81 18.345 19.22 10.649 41.77 15.544 46.61 16.512l28.88-28.064c-45.55-28.633 2.99-94.227-152.39-99.586zm223.26 36.178c15.67 0 28.39 18.768 28.39 41.885 0 23.116-12.72 41.884-28.39 41.884s-28.39-18.768-28.39-41.884c0-23.117 12.72-41.885 28.39-41.885z" fill="#b8860b" fill-opacity="1"></path></g></svg>`;
 
-        // 收集所有有连携奥义的伙伴
+        // 收集所有已解锁连携奥义的伙伴（需好感度 > 600 或同行誓约）
         const allCombos = [];
         Object.entries(羁绊列表).forEach(([bondName, bond]) => {
+          if (!isBondComboUnlocked(bond)) return;
           const comboSkills = bond.连携奥义 || {};
           Object.entries(comboSkills).forEach(([skillName, skillData]) => {
             allCombos.push({ bondName, skillName, skillData, avatar: getBondAvatar(bondName, bond) });
@@ -12379,8 +12412,9 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         if (bondEntries.length > 0) {
           bondsHTML = `<div class="bond-section-container" id="bond-container"><div class="bond-list-pane">`;
           bondEntries.forEach(([name, bond]) => {
-            const favor = bond.好感度 || 0;
+            const favor = Number(bond.好感度) || 0;
             const favorCls = favor > 0 ? 'positive' : favor < 0 ? 'negative' : 'neutral';
+            const favorStage = getFavorStageMeta(favor);
             const raceStr = bond.种族 || '未知种族';
             const levelStr = bond.等级 ? `Lv.${bond.等级}` : '';
             const oath = bond.同行誓约;
@@ -12421,9 +12455,9 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
                   <div class="bond-item-san-track"><div class="bond-item-san-fill" style="width:${bondSanPct}%"></div></div>
                   <div class="bond-item-san-value">${safeBondSan}/${Math.floor(bondSanMax)}</div>
                 </div>` : ''}
-                <div class="bond-favor-badge ${favorCls}">
-                   <i class="ri-heart-fill" style="color:#e74c3c;"></i>
-                   <span>${favor > 0 ? '+' : ''}${favor}</span>
+                <div class="bond-favor-badge ${favorCls}" title="好感阶段：${favorStage.label}">
+                   <i class="ri-heart-fill" style="color:${favorStage.color};"></i>
+                   <span>${favor > 0 ? '+' : ''}${favor} · ${favorStage.label}</span>
                 </div>
               </div>
               
@@ -12811,7 +12845,9 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
                       <div class="quick-cast-bar">
                         <div class="quick-action-group">
                           <button class="quick-cast-btn" id="quick-cast-toggle" type="button" data-quick-cast-limit="${快速释放上限}"${屏蔽战斗上下文 ? ' disabled aria-disabled="true"' : ''}><i class="ri-flashlight-line"></i>快速释放</button>
-                          ${战斗中 ? `<button class="quick-battle-btn" id="quick-battle-btn" type="button" aria-label="当前战斗进行中；仅在战斗未正常结束时点击结算" title="若 AI 忘记结束战斗，可点击此处跳过并结算"${屏蔽战斗上下文 ? ' disabled aria-disabled="true"' : ''}><span class="battle-live-dot" aria-hidden="true"></span><span>战斗进行中</span><span class="battle-fallback-action">/ 跳过战斗</span></button>` : ''}
+                          ${战斗中 ? (野狗模式
+                            ? `<button class="quick-battle-btn wild-end-battle-btn" id="quick-battle-btn" type="button" aria-label="结束战斗状态" title="仅用于 AI 忘记更新脱战状态时。只把战斗中改为否并清空战斗轮次，不会发送消息。"><i class="ri-stop-circle-line" aria-hidden="true"></i><span>结束战斗状态</span></button>`
+                            : `<button class="quick-battle-btn" id="quick-battle-btn" type="button" aria-label="当前战斗进行中；仅在战斗未正常结束时点击结算" title="若 AI 忘记结束战斗，可点击此处跳过并结算"${屏蔽战斗上下文 ? ' disabled aria-disabled="true"' : ''}><span class="battle-live-dot" aria-hidden="true"></span><span>战斗进行中</span><span class="battle-fallback-action">/ 跳过战斗</span></button>`) : ''}
                         </div>
                         <span class="quick-cast-hint" id="quick-cast-hint" style="display:none">点击技能释放 (<span id="quick-cast-count">0</span>/${快速释放上限})</span>
                         <button class="combat-context-toggle${屏蔽战斗上下文 ? ' is-off' : ''}" id="combat-context-toggle" type="button" aria-pressed="${屏蔽战斗上下文 ? 'false' : 'true'}" aria-label="${屏蔽战斗上下文 ? '开启战斗上下文' : '关闭战斗上下文'}" title="${屏蔽战斗上下文 ? '战斗资料已隐藏，点击恢复' : '隐藏战斗规则与技能资料'}">
@@ -13072,55 +13108,43 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         // 快捷按钮 → 唤起状态栏面板
         document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
           btn.addEventListener('click', function () {
-            const tabIndex = parseInt(this.dataset.tab);
+            const tabIndex = Number(this.dataset.tab);
+            const activeViewId = ['view-dashboard', 'view-traits', 'view-inventory', 'view-skills', 'view-quests'][tabIndex];
+            if (!activeViewId) return;
+            const win = getParent();
+
             try {
-              const win = getParent();
-              const hasApi = typeof win.rpg_status_bar_setState === 'function';
-              const syncExternalStatusBarTheme = () => {
-                if (typeof win.rpg_status_bar_setTheme === 'function') {
-                  const appearance = getStatusBarThemeAppearance(_syncedTheme || resolveThemeFromContext());
-                  win.rpg_status_bar_setTheme(appearance.theme);
-                  if (typeof win.rpg_status_bar_setAppearance === 'function') {
-                    win.rpg_status_bar_setAppearance({
-                      brightness: appearance.brightness,
-                      saturation: appearance.saturation
-                    });
-                  }
-                }
-              };
-              const openExternalTab = () => {
-                syncExternalStatusBarTheme();
-                if (typeof win.rpg_status_bar_openTab === 'function') {
-                  win.rpg_status_bar_openTab(tabIndex);
-                  return;
-                }
-                const $ = win.jQuery || window.jQuery;
-                if (!$) return;
-                const $p = $(`#rpg_status_bar-panel`);
-                if (!$p.length) return;
-                if (!hasApi) $p.addClass('visible');
-                $p.find('.menu-item').removeClass('active');
-                $p.find(`.menu-item[data-tab="${tabIndex}"]`).addClass('active');
-                $p.find('.view-section').removeClass('active');
-                if (tabIndex === 0) $p.find('#view-dashboard').addClass('active');
-                else if (tabIndex === 1) $p.find('#view-traits').addClass('active');
-                else if (tabIndex === 2) $p.find('#view-inventory').addClass('active');
-                else if (tabIndex === 3) $p.find('#view-skills').addClass('active');
-                else if (tabIndex === 4) $p.find('#view-quests').addClass('active');
-              };
-              syncExternalStatusBarTheme();
-              if (hasApi) win.rpg_status_bar_setState('expanded');
-              openExternalTab();
-              if (typeof win.rpg_status_bar_refresh === 'function') {
-                win.rpg_status_bar_refresh();
-                setTimeout(() => {
-                  try {
-                    win.rpg_status_bar_refresh();
-                    openExternalTab();
-                  } catch (e) { }
-                }, 120);
+              if (typeof win.rpg_status_bar_setTheme === 'function') {
+                const { theme, brightness, saturation } = getStatusBarThemeAppearance(_syncedTheme || resolveThemeFromContext());
+                win.rpg_status_bar_setTheme(theme);
+                win.rpg_status_bar_setAppearance?.({ brightness, saturation });
               }
-            } catch (e) { }
+            } catch (error) {
+              console.warn('[底部状态栏] 同步外置面板主题失败', error);
+            }
+
+            try {
+              win.rpg_status_bar_setState?.('expanded');
+            } catch (error) {
+              console.warn('[底部状态栏] 展开外置面板失败', error);
+            }
+
+            try {
+              if (typeof win.rpg_status_bar_openTab === 'function' && win.rpg_status_bar_openTab(tabIndex) !== false) return;
+            } catch (error) {
+              console.warn('[底部状态栏] 调用外置面板切页失败', error);
+            }
+
+            // 兼容未提供切页接口的旧版外置状态栏。
+            const panel = win.document.getElementById('rpg_status_bar-panel');
+            if (!panel) return;
+            panel.classList.add('visible');
+            panel.querySelectorAll('.menu-item[data-tab]').forEach(item => {
+              item.classList.toggle('active', Number(item.dataset.tab) === tabIndex);
+            });
+            panel.querySelectorAll('.view-section').forEach(view => {
+              view.classList.toggle('active', view.id === activeViewId);
+            });
           });
         });
         // Tab 切换
@@ -13263,6 +13287,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
         const quickCastHint = document.getElementById('quick-cast-hint');
         const quickCastCountEl = document.getElementById('quick-cast-count');
         const quickBattleBtn = document.getElementById('quick-battle-btn');
+        const wildEndBattleBtn = quickBattleBtn?.classList.contains('wild-end-battle-btn');
         const combatContextToggle = document.getElementById('combat-context-toggle');
         const skillSection = document.querySelector('.skill-slots-section');
 
@@ -13386,6 +13411,28 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
               showBattleWarning('当前不在战斗中');
               return;
             }
+            if (wildEndBattleBtn) {
+              showBattleConfirm(
+                '此按钮仅在 AI 忘记更新脱战状态时使用。它只会把“战斗中”设为“否”并清空战斗轮次，不会替你结算战斗，也不会发送任何消息。确认修正状态？',
+                { title: '结束战斗状态', okText: '修正状态', cancelText: '取消' }
+              ).then(async confirmed => {
+                if (!confirmed) return;
+                quickBattleBtn.disabled = true;
+                const written = await applyMvuPatchesAndWait([
+                  { op: 'replace', path: '/战斗/是否战斗中', value: false },
+                  { op: 'replace', path: '/战斗/当前轮次', value: 0 }
+                ]);
+                if (!written) {
+                  quickBattleBtn.disabled = false;
+                  showBattleWarning('战斗状态更新失败');
+                  return;
+                }
+                if (quickCastMode) exitQuickCast();
+                await refresh();
+                showBattleWarning('已结束战斗状态，未发送消息');
+              });
+              return;
+            }
             showBattleConfirm('确认跳过剩余过程并自动结算吗？', { title: '跳过战斗', okText: '确认结算', cancelText: '继续战斗' })
               .then((confirmed) => {
                 if (!confirmed) return;
@@ -13426,6 +13473,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
             const allBonds = d?.羁绊列表 || {};
             let otherCombos = [];
             Object.entries(allBonds).forEach(([bName, bond]) => {
+              if (!isBondComboUnlocked(bond)) return;
               Object.entries(bond.连携奥义 || {}).forEach(([sName, sData]) => {
                 if (bName !== partner || sName !== skillName) {
                   otherCombos.push({ bondName: bName, skillName: sName });
@@ -13491,6 +13539,7 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
           if (isInBattle()) { showBattleWarning('战斗中无法更换技能'); return; }
           const d = fetchLatestMvuData();
           const bond = d?.羁绊列表?.[bondName];
+          if (!isBondComboUnlocked(bond)) { showBattleWarning('需好感度大于 600 方可装备连携奥义'); return; }
           const sData = bond?.连携奥义?.[skillName] || {};
           applyMvuPatches([
             {
@@ -13508,12 +13557,19 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
           const bonds = d?.羁绊列表 || {};
           const saved = d?.人物?.连携奥义槽 || {};
           const items = [];
+          let lockedComboCount = 0;
           Object.entries(bonds).forEach(([bName, bond]) => {
-            Object.entries(bond.连携奥义 || {}).forEach(([sName, sData]) => {
+            const entries = Object.entries(bond.连携奥义 || {});
+            if (entries.length === 0) return;
+            if (!isBondComboUnlocked(bond)) { lockedComboCount += entries.length; return; }
+            entries.forEach(([sName, sData]) => {
               items.push({ bondName: bName, skillName: sName, avatar: getBondAvatar(bName, bond), isCurrent: saved.伙伴 === bName && saved.技能名 === sName });
             });
           });
-          if (items.length === 0) return;
+          if (items.length === 0) {
+            if (lockedComboCount > 0) showBattleWarning('连携奥义需与伙伴好感度大于 600 方可使用');
+            return;
+          }
           let listHtml = '';
           items.forEach(({ bondName, skillName, avatar, isCurrent }) => {
             const avatarHtml = avatar
@@ -14379,7 +14435,3 @@ ${CHARACTER_PROFILE_FORMAT_SAMPLE.trim()}
     })();
   </script>
 </body>
-
-
-
-
